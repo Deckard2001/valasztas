@@ -1,0 +1,312 @@
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#161510;color:#e8e6df;font-family:'DM Sans',sans-serif;line-height:1.5}
+.mono{font-family:'DM Mono',monospace}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:2px;cursor:pointer;outline:none;border:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#c9a227;cursor:pointer;border:2px solid #161510}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#c9a227;cursor:pointer;border:2px solid #161510}
+.tabs{display:flex;border-bottom:1px solid #2a2926;position:sticky;top:0;z-index:10;background:#161510}
+.tab{flex:1;text-align:center;padding:14px 8px;font-size:13px;font-weight:600;color:#706e66;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s}
+.tab.active{color:#c9a227;border-bottom-color:#c9a227}
+.tab:hover{color:#b0aea6}
+.page{display:none}.page.active{display:block}
+.hdr{padding:24px 20px 14px;border-bottom:1px solid #2a2926}
+.hdr-sub{font-size:11px;color:#706e66;text-transform:uppercase;letter-spacing:2px;margin-bottom:4px}
+.hdr h1{font-size:22px;font-weight:700;color:#e8e6df}
+.hdr-info{font-size:13px;color:#706e66;margin-top:6px}
+.results{padding:20px;border-bottom:1px solid #2a2926;background:#1a1914}
+.cards{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.card{background:#1e1d1a;border-radius:10px;padding:14px 16px;flex:1 1 140px;min-width:120px;border:1px solid #2a2926}
+.card-label{font-size:11px;color:#706e66;text-transform:uppercase;letter-spacing:.5px}
+.card-val{font-size:20px;font-weight:700;margin-top:4px}
+.verdict{background:#1e1d1a;border-radius:10px;padding:16px;margin-bottom:16px;text-align:center}
+.verdict-label{font-size:11px;color:#706e66;text-transform:uppercase;letter-spacing:1px}
+.verdict-val{font-size:28px;font-weight:700;margin-top:4px}
+.verdict-sub{font-size:13px;color:#706e66}
+.sec{margin-bottom:24px}
+.sec-title{font-size:11px;font-weight:700;color:#c9a227;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:12px}
+.bar-wrap{margin-bottom:12px}
+.bar-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.bar-name{font-size:14px;font-weight:600}
+.bar-pct{font-size:16px;font-weight:700}
+.bar-num{font-size:12px;color:#706e66;margin-left:8px}
+.bar-track{height:8px;background:#2a2926;border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;transition:width .3s ease}
+.bar-sub{font-size:11px;color:#706e66;margin-top:2px}
+.slider-wrap{margin-bottom:14px}
+.slider-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px}
+.slider-label{font-size:13px;color:#b0aea6}
+.slider-val{font-size:14px;font-weight:600;color:#e8e6df}
+.slider-info{font-size:11px;color:#706e66;margin-top:2px}
+.controls{padding:20px}
+.breakdown-row{display:flex;justify-content:space-between;padding:5px 0;font-size:13px;border-bottom:1px solid #2a2926}
+.breakdown-total{display:flex;justify-content:space-between;padding:8px 0;font-size:15px;font-weight:700}
+.footer{font-size:11px;color:#4a4940;text-align:center;padding:20px 0;border-top:1px solid #2a2926}
+.method{padding:20px;max-width:720px;margin:0 auto}
+.method h2{font-size:18px;font-weight:700;color:#c9a227;margin:28px 0 12px;padding-top:16px;border-top:1px solid #2a2926}
+.method h2:first-child{border-top:none;margin-top:0}
+.method h3{font-size:14px;font-weight:700;color:#e8e6df;margin:16px 0 8px}
+.method p{font-size:14px;color:#b0aea6;margin-bottom:10px;line-height:1.65}
+.method .highlight{background:#1e1d1a;border-radius:8px;padding:14px 16px;margin:12px 0;border-left:3px solid #c9a227}
+.method .highlight p{margin:0;color:#e8e6df}
+.method .src{font-size:12px;color:#706e66;font-style:italic}
+.method table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}
+.method th{text-align:left;padding:8px 6px;color:#706e66;font-weight:500;border-bottom:1px solid #2a2926}
+.method td{padding:6px;border-bottom:1px solid #1e1d1a;color:#b0aea6}
+.method td.num{text-align:right;font-family:'DM Mono',monospace;color:#e8e6df}
+</style>
+
+<div class="hdr">
+  <div class="hdr-sub">Bottom-up modell</div>
+  <h1>Országgyűlési választás 2026</h1>
+  <div class="hdr-info">Április 12. · Interaktív választási kalkulátor</div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showPage('model')">Kalkulátor</div>
+  <div class="tab" onclick="showPage('method')">Módszertan</div>
+  <div class="tab" onclick="showPage('fidesz')">Fidesz-összetevők</div>
+</div>
+
+<div id="page-model" class="page active">
+  <div class="results" id="results"></div>
+  <div class="controls" id="controls"></div>
+</div>
+
+<div id="page-method" class="page">
+  <div class="method">
+    <h2>A modell logikája</h2>
+    <p>Ez a kalkulátor nem közvélemény-kutatási adatokra épít, hanem <strong>alulról felfelé (bottom-up)</strong> építi fel a 2026-os választás várható szavazatszámait. A kiindulópont a 2022-es hivatalos választási végeredmény, amelyet hat tényezőcsoport módosít:</p>
+    <div class="highlight"><p>2022-es bázis ± halálozás ± új szavazók ± pártátáramlás ± mobilizáció ± levélszavazatok = 2026-os becslés</p></div>
+
+    <h2>Fix adatok (nem állíthatók)</h2>
+    <p>Ezek az adatok hivatalos forrásokból (NVI, KSH, valasztas.hu) származnak és a modellben rögzítettek:</p>
+    <table>
+      <tr><th>Adat</th><th>Érték</th><th>Forrás</th></tr>
+      <tr><td>Választásra jogosultak</td><td class="num">8 120 090</td><td class="src">NVI, 2026. márc.</td></tr>
+      <tr><td>Fidesz–KDNP listás 2022</td><td class="num">3 060 706</td><td class="src">NVI végeredmény</td></tr>
+      <tr><td>ebből belföldi</td><td class="num">~2 813 000</td><td class="src">NVI (listás − levél)</td></tr>
+      <tr><td>Ellenzéki összefogás listás</td><td class="num">1 947 331</td><td class="src">NVI végeredmény</td></tr>
+      <tr><td>Mi Hazánk listás</td><td class="num">332 487</td><td class="src">NVI végeredmény</td></tr>
+      <tr><td>MKKP listás</td><td class="num">185 052</td><td class="src">NVI végeredmény</td></tr>
+      <tr><td>MEMO listás</td><td class="num">58 929</td><td class="src">NVI végeredmény</td></tr>
+      <tr><td>NÉP (Gödény) listás</td><td class="num">39 720</td><td class="src">NVI végeredmény</td></tr>
+      <tr><td>2022 összesen szavazott</td><td class="num">5 654 860</td><td class="src">NVI (70,2% részvétel)</td></tr>
+      <tr><td>Elhunytak (2022 ápr.–2026 ápr.)</td><td class="num">~528 000</td><td class="src">KSH népmozgalmi adatok</td></tr>
+      <tr><td>Új szavazókorúak (2004–2008 születés)</td><td class="num">~390 000</td><td class="src">KSH élveszületési adatok</td></tr>
+      <tr><td>Regisztrált levélszavazók</td><td class="num">496 435</td><td class="src">NVI, 2026. márc.</td></tr>
+    </table>
+
+    <h2>1. Demográfiai csere</h2>
+    <h3>Elhunytak</h3>
+    <p>2022 áprilisa és 2026 áprilisa között ~528 000-en haltak meg Magyarországon (KSH éves halálozási adatokból kalkulálva: 2022 ~136K, 2023 ~127K, 2024 ~128K, 2025 becsült ~128K, 2026 Q1 becsült ~43K). Ezek ~75%-a 65 év feletti volt.</p>
+    <p>Az elhunyt szavazók számát a feltételezett részvételi aránnyal szorozzuk. Pártpreferenciájukat a 21 Kutatóközpont korcsoportos adatai alapján becsüljük: a 65+ korosztályban a Fidesz 50%, az ellenzék/Tisza 19% körül áll.</p>
+
+    <h3>Új szavazókorúak</h3>
+    <p>A 2004–2008 között születettek (KSH: ~97 000–99 000/év) 2026-ra betöltik a 18. életévüket. Összesen ~390 000 fő. Részvételi hajlandóságuk és pártpreferenciáik állíthatók; a 21 Kutatóközpont márciusi mérése szerint a 30 alattiaknál 65–14% a Tisza–Fidesz arány.</p>
+
+    <h2>2. Pártátáramlások</h2>
+    <h3>Fidesz-erózió</h3>
+    <p>A modell a Fidesz→Tisza és Fidesz→Mi Hazánk átpártolást a <strong>18+ lakosság százalékában</strong> fejezi ki (nem a 2022-es Fidesz-bázis %-ában). Például az 5%-os Fidesz→Tisza lakossági átpártolás ≈ 406 000 fő, akiknek 75%-os részvétellel ~305 000-en szavaznak ténylegesen — ez a 2022-es belföldi Fidesz-bázis ~10,8%-a.</p>
+
+    <h3>Ellenzéki oldal átrendeződése</h3>
+    <p>A 2022-es hatpárti ellenzéki összefogás (1 947 331 listás szavazat) felbomlott. A modell három kivonással számol:</p>
+    <p><strong>DK kiválás:</strong> A DK most önállóan indul. A 2019-es EP-n ~380 000-et kaptak, de a mostani mérések 2–5%-ra teszik őket. Az állítható csúszka az összefogás bázisából a DK-hoz átáramló szavazókat jelöli.</p>
+    <p><strong>Ex-Jobbik→Mi Hazánk:</strong> A volt Jobbik-szavazók egy része a Mi Hazánkhoz ment. Ez az összefogás 2022-es szavazataiból vonódik le.</p>
+    <p><strong>MKKP/MEMO átáramlás:</strong> E kis pártok 2022-es szavazóinak egy állítható százaléka vált a Tiszára.</p>
+
+    <h2>3. Mobilizáció (korábban passzív szavazók)</h2>
+    <p>A 2026-os szavazótábor három csoportból áll:</p>
+    <div class="highlight"><p><strong>A)</strong> 2022-ben szavazott és még él<br><strong>B)</strong> Új 18 évesek, akik elmennek<br><strong>C)</strong> 2022-ben NEM szavazott, de 2026-ban IGEN</p></div>
+    <p>A C) csoport méretét a modell automatikusan számolja: Összes szavazó (részvétel × jogosultak) − túlélő 2022-es szavazók − új fiatal szavazók. Minél magasabb a részvétel, annál több passzív aktiválódik. Ezek pártmegoszlása az egyik legbizonytalanabb paraméter.</p>
+
+    <h2>4. Öregedési hatás</h2>
+    <p>A korcsoport-specifikus Fidesz-szimpátia az életkorral nő (21 Kutatóközpont: 30 alatt 14%, 40–49: ~30%, 50–64: ~45%, 65+: ~50%). Aki 2022-ben 60 éves volt, most 64 — és statisztikailag Fidesz-közelibb lett. Ez a négyéves „öregedési drift" egy becsült szavazószámmal fejezhető ki (alapértelmezés: 50 000).</p>
+
+    <h2>5. Levélszavazatok</h2>
+    <p>A határon túli és külföldi magyarok kizárólag listára szavazhatnak (nem az egyéni körzetekben). 2022-ben ~264 000 érvényes levélszavazat érkezett, 94%-a Fidesz-KDNP. 2026-ra ~496 000 regisztrált levélszavazó van; a leadási és Fidesz-arány állítható.</p>
+    <p><strong>Fontos:</strong> A levélszavazatok az egyéni körzeteket NEM befolyásolják — ott kizárólag belföldi szavazatok számítanak. A mandátumkiosztásnál (93 listás hely) viszont igen.</p>
+
+    <h2>6. Az 5%-os parlamenti küszöb</h2>
+    <p>Az 5%-os küszöb az összes érvényes listás szavazat (belföldi + levél) 5%-a. Aki ez alá esik, szavazatai nem hasznosulnak mandátummá — ami az azt a pártot támogató szavazók szempontjából „elveszett szavazat". A DK és az MKKP bejutása a modell fontos outputja.</p>
+
+    <h2>A modell korlátai</h2>
+    <p>1. <strong>Nem mandátumkalkulátor.</strong> Csak listás szavazatszámot becsül, egyéni körzeti eredményeket és mandátumkiosztást nem.</p>
+    <p>2. <strong>A töredékszavazatokat nem kezeli.</strong> A d'Hondt-módszer szerinti listás mandátumkiosztáshoz a töredékszavazatok (egyéni körzetekből átszivárgó szavazatok) is kellenének.</p>
+    <p>3. <strong>A paraméterek nem függetlenek.</strong> Például a magasabb részvétel valószínűleg együtt jár magasabb Tisza-mobilizációval — de a modell megengedi ezek külön állítását.</p>
+    <p>4. <strong>Nem számol regionális eltérésekkel.</strong> Budapest, megyei jogú városok, falvak és az alföldi/dunántúli/északi régiók között masszív különbségek vannak a pártpreferenciákban.</p>
+
+    <h2>Források</h2>
+    <p class="src">Nemzeti Választási Iroda (valasztas.hu) · KSH Népmozgalmi gyorstájékoztatók 2022–2026 · 21 Kutatóközpont, márciusi felmérés (24.hu) · IDEA Intézet márciusi felmérés · Medián márciusi felmérés (HVG) · Portfolio.hu levélszavazat-elemzés · Polymarket prediction markets · Politico Poll of Polls Hungary</p>
+  </div>
+</div>
+
+<div id="page-fidesz" class="page">
+  <div class="results" id="fidesz-results" style="padding:20px"></div>
+</div>
+
+<script>
+const FIXED={eligible:8120000,fidesz2022:3060706,fidesz2022d:2813000,ell2022:1947331,mh2022:332487,mkkp2022:185052,memo2022:58929,nep2022:39720,total2022:5654860,deaths:528000,newVoters:390000,mailReg:496000,d65pct:.75};
+const S={turnout:75,f2t:5,f2mh:1.5,dk:213,jobbik:81,mkkp2t:55,memo2t:70,passTisza:75,yTurn:65,yTisza:65,yFidesz:14,aging:50,mailTurn:65,mailF:90,eld65F:50,eld65T:19,ydF:40,ydT:30};
+const fmt=n=>Math.round(n).toLocaleString('hu-HU');
+const pct=(n,d)=>d?((n/d)*100).toFixed(1):'0.0';
+
+function calc(){
+  const F=FIXED,s=S;
+  const tot=Math.round(F.eligible*s.turnout/100);
+  const mail=Math.round(F.mailReg*s.mailTurn/100);
+  const dom=tot-mail;
+  const d65=Math.round(F.deaths*F.d65pct),du65=F.deaths-d65;
+  const dv65=Math.round(d65*s.turnout/100),dvu65=Math.round(du65*s.turnout/100);
+  const deadF=Math.round(dv65*s.eld65F/100)+Math.round(dvu65*s.ydF/100);
+  const deadT=Math.round(dv65*s.eld65T/100)+Math.round(dvu65*s.ydT/100);
+  const newA=Math.round(F.newVoters*s.yTurn/100);
+  const newT=Math.round(newA*s.yTisza/100),newF=Math.round(newA*s.yFidesz/100);
+  const surv=F.total2022-dv65-dvu65;
+  const passive=Math.max(0,tot-surv-newA);
+  const passT=Math.round(passive*s.passTisza/100),passF=Math.round(passive*.15);
+  const f2tV=Math.round(F.eligible*s.f2t/100*s.turnout/100);
+  const f2mhV=Math.round(F.eligible*s.f2mh/100*s.turnout/100);
+  const dkS=s.dk*1000,jbMH=s.jobbik*1000;
+  const mk2t=Math.round(F.mkkp2022*s.mkkp2t/100);
+  const me2t=Math.round(F.memo2022*s.memo2t/100);
+  const tiszaD=F.ell2022-dkS-jbMH-deadT+mk2t+me2t+newT+passT+f2tV;
+  const fideszD=F.fidesz2022d-deadF-f2tV-f2mhV+newF+passF+s.aging*1000;
+  const mhD=F.mh2022+jbMH+f2mhV+Math.round(F.nep2022*.7)-Math.round(F.mh2022*.05);
+  const dkD=dkS;
+  const mkkpD=F.mkkp2022-mk2t;
+  const mailF=Math.round(mail*s.mailF/100),mailT=Math.round(mail*.05);
+  const thr=Math.round((dom+mail)*.05);
+  return{dom,mail,tot,deadF,deadT,newT,newF,newA,passive,passT,f2tV,f2mhV,dkS,jbMH,mk2t,me2t,tiszaD,fideszD,mhD,dkD,mkkpD,mailF,mailT,tiszaTot:tiszaD+mailT,fideszTot:fideszD+mailF,thr,dkIn:dkD>=thr,mkkpIn:mkkpD>=thr,mhIn:mhD>=thr};
+}
+
+function showPage(p){
+  document.querySelectorAll('.page').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(e=>e.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.querySelectorAll('.tab')[p==='model'?0:p==='method'?1:2].classList.add('active');
+  if(p==='fidesz')renderFidesz();
+}
+
+function slider(id,label,min,max,step,unit,info){
+  return`<div class="slider-wrap"><div class="slider-head"><span class="slider-label">${label}</span><span class="slider-val mono" id="v_${id}">${typeof S[id]==='number'&&S[id]%1!==0?S[id].toFixed(1):S[id]}${unit}</span></div><input type="range" id="s_${id}" min="${min}" max="${max}" step="${step||1}" value="${S[id]}" oninput="upd('${id}',this.value,'${unit}')"><div class="slider-info" id="i_${id}">${info||''}</div></div>`;
+}
+
+function upd(id,v,unit){
+  S[id]=Number(v);
+  document.getElementById('v_'+id).textContent=(v%1!==0?Number(v).toFixed(1):v)+unit;
+  render();
+}
+
+function bar(name,val,tot,color,sub){
+  const w=Math.min(val/tot*100,100);
+  return`<div class="bar-wrap"><div class="bar-head"><span class="bar-name">${name}</span><div><span class="bar-pct mono" style="color:${color}">${pct(val,tot)}%</span><span class="bar-num mono">${fmt(val)}</span></div></div><div class="bar-track"><div class="bar-fill" style="width:${w}%;background:${color}"></div></div>${sub?`<div class="bar-sub">${sub}</div>`:''}</div>`;
+}
+
+function render(){
+  const m=calc();
+  const winner=m.tiszaD>m.fideszD?'Tisza':'Fidesz';
+  const wCol=winner==='Tisza'?'#5b8fd4':'#d4915b';
+  const diff=Math.abs(m.tiszaD-m.fideszD);
+  const diffP=Math.abs(pct(m.tiszaD,m.dom)-pct(m.fideszD,m.dom)).toFixed(1);
+
+  document.getElementById('results').innerHTML=`
+    <div class="cards">
+      <div class="card"><div class="card-label">Belföldi szavazó</div><div class="card-val mono">${fmt(m.dom)}</div></div>
+      <div class="card"><div class="card-label">Levélszavazó</div><div class="card-val mono">${fmt(m.mail)}</div></div>
+      <div class="card"><div class="card-label">Összesen</div><div class="card-val mono">${fmt(m.tot)}</div></div>
+      <div class="card"><div class="card-label">Küszöb (5%)</div><div class="card-val mono">${fmt(m.thr)}</div></div>
+    </div>
+    <div class="verdict" style="border:1px solid ${wCol}33">
+      <div class="verdict-label">Belföldi listás előny</div>
+      <div class="verdict-val mono" style="color:${wCol}">${winner} +${fmt(diff)}</div>
+      <div class="verdict-sub">${diffP} százalékpont</div>
+    </div>
+    <div class="sec"><div class="sec-title">Belföldi listás eredmény</div>
+      ${bar('Tisza',m.tiszaD,m.dom,'#5b8fd4')}
+      ${bar('Fidesz–KDNP',m.fideszD,m.dom,'#d4915b')}
+      ${bar('Mi Hazánk',m.mhD,m.dom,'#7daa5b',m.mhIn?'✓ Bejut':'✗ Nem jut be')}
+      ${bar('DK',m.dkD,m.dom,'#a85ba8',m.dkIn?'✓ Bejut':'✗ Nem jut be')}
+      ${bar('MKKP',m.mkkpD,m.dom,'#8a8a7a',m.mkkpIn?'✓ Bejut':'✗ Nem jut be')}
+    </div>
+    <div class="sec"><div class="sec-title">Levéllel együtt (listás mandátumkiosztás)</div>
+      ${bar('Tisza',m.tiszaTot,m.tot,'#5b8fd4',`Belföldi ${fmt(m.tiszaD)} + levél ${fmt(m.mailT)}`)}
+      ${bar('Fidesz–KDNP',m.fideszTot,m.tot,'#d4915b',`Belföldi ${fmt(m.fideszD)} + levél ${fmt(m.mailF)}`)}
+    </div>
+    <div class="sec"><div class="sec-title">Tisza bottom-up összetevők</div>
+      ${[['Ellenzéki mag 2022',FIXED.ell2022,'#5b8fd4'],['− DK kiválás',-m.dkS,'#a85ba8'],['− Ex-Jobbik → MH',-m.jbMH,'#7daa5b'],['− Elhunyt ell. szavazók',-m.deadT,'#706e66'],['+&nbsp;MKKP átáramlás',m.mk2t,'#8a8a7a'],['+&nbsp;MEMO átáramlás',m.me2t,'#8a8a7a'],['+&nbsp;Új fiatalok',m.newT,'#c9a227'],['+&nbsp;Mobilizált passzívak',m.passT,'#c9a227'],['+&nbsp;Fidesz dezertőrök',m.f2tV,'#d4915b']].map(([l,v,c])=>`<div class="breakdown-row"><span style="color:#b0aea6">${l}</span><span class="mono" style="color:${c}">${v>0?'+':''}${fmt(v)}</span></div>`).join('')}
+      <div class="breakdown-total"><span>= Tisza belföldi</span><span class="mono" style="color:#5b8fd4">${fmt(m.tiszaD)}</span></div>
+    </div>`;
+
+  // Update dynamic infos
+  const ii=document.getElementById('i_s_turnout');
+  if(document.getElementById('i_f2t'))document.getElementById('i_f2t').textContent=`= ${fmt(Math.round(FIXED.eligible*S.f2t/100*S.turnout/100))} tényleges szavazó`;
+  if(document.getElementById('i_f2mh'))document.getElementById('i_f2mh').textContent=`= ${fmt(Math.round(FIXED.eligible*S.f2mh/100*S.turnout/100))} tényleges szavazó`;
+  if(document.getElementById('i_mkkp2t'))document.getElementById('i_mkkp2t').textContent=`= ${fmt(Math.round(FIXED.mkkp2022*S.mkkp2t/100))} szavazó`;
+  if(document.getElementById('i_memo2t'))document.getElementById('i_memo2t').textContent=`= ${fmt(Math.round(FIXED.memo2022*S.memo2t/100))} szavazó`;
+  if(document.getElementById('i_passTisza'))document.getElementById('i_passTisza').textContent=`${fmt(m.passive)} passzív aktiválódik, ebből ${fmt(m.passT)} Tisza`;
+  if(document.getElementById('i_yTurn'))document.getElementById('i_yTurn').textContent=`${fmt(Math.round(FIXED.newVoters*S.yTurn/100))} új szavazó a ${fmt(FIXED.newVoters)}-ból`;
+  if(document.getElementById('i_mailTurn'))document.getElementById('i_mailTurn').textContent=`${fmt(FIXED.mailReg)} regisztrált, ${fmt(m.mail)} szavaz`;
+  if(document.getElementById('i_mailF'))document.getElementById('i_mailF').textContent=`= ${fmt(m.mailF)} Fidesz levélszavazat`;
+}
+
+function renderFidesz(){
+  const m=calc();
+  document.getElementById('fidesz-results').innerHTML=`
+    <div class="sec"><div class="sec-title">Fidesz–KDNP bottom-up összetevők</div>
+      ${[['Belföldi bázis 2022',FIXED.fidesz2022d,'#d4915b'],['− Elhunyt Fidesz-szavazók',-m.deadF,'#706e66'],['− Fidesz → Tisza dezertőrök',-m.f2tV,'#5b8fd4'],['− Fidesz → Mi Hazánk',-m.f2mhV,'#7daa5b'],['+&nbsp;Új fiatal Fidesz-szavazók',m.newF,'#c9a227'],['+&nbsp;Mobilizált passzívak',Math.round(m.passive*.15),'#c9a227'],['+&nbsp;Öregedési hatás',S.aging*1000,'#d4915b']].map(([l,v,c])=>`<div class="breakdown-row"><span style="color:#b0aea6">${l}</span><span class="mono" style="color:${c}">${v>0?'+':''}${fmt(v)}</span></div>`).join('')}
+      <div class="breakdown-total"><span>= Fidesz belföldi</span><span class="mono" style="color:#d4915b">${fmt(m.fideszD)}</span></div>
+      <div style="margin-top:16px">
+        ${bar('Fidesz belföldi',m.fideszD,m.dom,'#d4915b')}
+      </div>
+      <div class="breakdown-row" style="margin-top:16px;border-top:1px solid #2a2926;padding-top:8px"><span style="color:#b0aea6">+ Levélszavazat</span><span class="mono" style="color:#d4915b">+${fmt(m.mailF)}</span></div>
+      <div class="breakdown-total"><span>= Fidesz összesen (listás)</span><span class="mono" style="color:#d4915b">${fmt(m.fideszTot)}</span></div>
+    </div>
+    <div class="sec"><div class="sec-title">Erózió összesítve</div>
+      <table style="width:100%;font-size:13px;border-collapse:collapse">
+        <tr style="border-bottom:1px solid #2a2926"><td style="padding:6px;color:#b0aea6">Halálozás miatti veszteség</td><td style="padding:6px;text-align:right" class="mono">${fmt(m.deadF)}</td><td style="padding:6px;text-align:right;color:#706e66" class="mono">${pct(m.deadF,FIXED.fidesz2022d)}%</td></tr>
+        <tr style="border-bottom:1px solid #2a2926"><td style="padding:6px;color:#b0aea6">Politikai dezertálás (Tisza+MH)</td><td style="padding:6px;text-align:right" class="mono">${fmt(m.f2tV+m.f2mhV)}</td><td style="padding:6px;text-align:right;color:#706e66" class="mono">${pct(m.f2tV+m.f2mhV,FIXED.fidesz2022d)}%</td></tr>
+        <tr style="border-bottom:1px solid #2a2926;font-weight:700"><td style="padding:6px;color:#e8e6df">Összes bruttó veszteség</td><td style="padding:6px;text-align:right" class="mono">${fmt(m.deadF+m.f2tV+m.f2mhV)}</td><td style="padding:6px;text-align:right;color:#c9a227" class="mono">${pct(m.deadF+m.f2tV+m.f2mhV,FIXED.fidesz2022d)}%</td></tr>
+        <tr style="border-bottom:1px solid #2a2926"><td style="padding:6px;color:#b0aea6">Kompenzáció (fiatal+passzív+öregedés)</td><td style="padding:6px;text-align:right" class="mono">+${fmt(m.newF+Math.round(m.passive*.15)+S.aging*1000)}</td><td style="padding:6px;text-align:right;color:#706e66" class="mono">+${pct(m.newF+Math.round(m.passive*.15)+S.aging*1000,FIXED.fidesz2022d)}%</td></tr>
+        <tr style="font-weight:700"><td style="padding:6px;color:#e8e6df">Nettó veszteség</td><td style="padding:6px;text-align:right" class="mono">${fmt(FIXED.fidesz2022d-m.fideszD)}</td><td style="padding:6px;text-align:right;color:#d4915b" class="mono">${pct(FIXED.fidesz2022d-m.fideszD,FIXED.fidesz2022d)}%</td></tr>
+      </table>
+    </div>`;
+}
+
+function buildControls(){
+  document.getElementById('controls').innerHTML=`
+    <div class="sec"><div class="sec-title">Részvétel</div>
+      ${slider('turnout','Részvételi arány',65,83,.5,'%','2022-ben 70,2% volt')}
+      ${slider('yTurn','Fiatal (18–22) részvétel',40,85,1,'%',`${fmt(Math.round(FIXED.newVoters*S.yTurn/100))} új szavazó a ${fmt(FIXED.newVoters)}-ból`)}
+    </div>
+    <div class="sec"><div class="sec-title">Fidesz-erózió (18+ lakosság %-a)</div>
+      ${slider('f2t','Fidesz → Tisza',0,10,.5,'%',`= ${fmt(Math.round(FIXED.eligible*S.f2t/100*S.turnout/100))} tényleges szavazó`)}
+      ${slider('f2mh','Fidesz → Mi Hazánk',0,5,.5,'%',`= ${fmt(Math.round(FIXED.eligible*S.f2mh/100*S.turnout/100))} tényleges szavazó`)}
+    </div>
+    <div class="sec"><div class="sec-title">Ellenzéki átrendeződés</div>
+      ${slider('dk','DK kiválás',80,350,1,'K','Akik a volt összefogásból DK-ra szavaznak')}
+      ${slider('jobbik','Ex-Jobbik → Mi Hazánk',0,200,1,'K','')}
+      ${slider('mkkp2t','MKKP → Tisza átáramlás',0,100,1,'%',`= ${fmt(Math.round(FIXED.mkkp2022*S.mkkp2t/100))} szavazó`)}
+      ${slider('memo2t','MEMO → Tisza átáramlás',0,100,1,'%',`= ${fmt(Math.round(FIXED.memo2022*S.memo2t/100))} szavazó`)}
+    </div>
+    <div class="sec"><div class="sec-title">Mobilizáció és fiatalok</div>
+      ${slider('passTisza','Mobilizált passzívak → Tisza',40,95,1,'%','')}
+      ${slider('yTisza','Fiatalok Tisza-aránya',40,80,1,'%','')}
+      ${slider('yFidesz','Fiatalok Fidesz-aránya',5,30,1,'%','')}
+    </div>
+    <div class="sec"><div class="sec-title">Demográfiai hatások</div>
+      ${slider('aging','Öregedési hatás → Fidesz',0,150,5,'K','4 év öregedésből eredő Fidesz-irányú elmozdulás')}
+      ${slider('eld65F','Elhunyt 65+ Fidesz-aránya',35,60,1,'%','')}
+      ${slider('eld65T','Elhunyt 65+ Tisza-aránya',10,30,1,'%','')}
+    </div>
+    <div class="sec"><div class="sec-title">Levélszavazatok</div>
+      ${slider('mailTurn','Leadási arány',45,80,1,'%',`${fmt(FIXED.mailReg)} regisztrált, ${fmt(Math.round(FIXED.mailReg*S.mailTurn/100))} szavaz`)}
+      ${slider('mailF','Fidesz aránya levélben',75,97,1,'%',`= ${fmt(Math.round(Math.round(FIXED.mailReg*S.mailTurn/100)*S.mailF/100))} Fidesz levélszavazat`)}
+    </div>
+    <div class="footer">Fix adatok: KSH, NVI, valasztas.hu · 2022-es listás végeredmény<br>Bottom-up modell · 2026. április 4.</div>`;
+}
+
+buildControls();
+render();
+</script>
